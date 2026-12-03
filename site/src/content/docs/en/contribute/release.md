@@ -21,6 +21,8 @@ This page is for whoever publishes a release of the app: the number, the what's-
 
    **Every release uploaded to Google Play has to have a higher number:** Google rejects a repeated `versionCode`. Tauri calculates it from `version` (`0.1.0` → `1000`).
 2. **The what's-new notes.** The lines about what changes for people live in `app/src/whats-new.json`, under the key `next` while the version has no number. When you choose it: copy those lines, as they are, to the guide page "What's new in each version" (`using-the-app/whats-new.md`, in both languages), which keeps the full detail; then **condense** them in the file (at most 5 lines of about 250 characters: one per big thing, and the small ones together in one that starts with "Also:"; those with a switch keep what they say about privacy) and rename `next` to the number (`"0.2.1"`, for example). The app shows the summary and links to the guide. Then `cd app && npm run check:whats-new` has to pass: it checks that the app's version has its entry, not that the entry is complete; read it.
+
+   **The Google Play text** goes in `docs/publicacion/novedades.md`, in the version's section (`## 1.2.0 (date)`), with one `- es-ES: …` line and one `- en-US: …` line of at most 500 characters each. The workflow uploads it as it is: `cd app && node scripts/play-notes.mjs 1.2.0` checks it before tagging, and if it is missing or too long, the tag fails before anything builds.
 3. **The licences list, with the exact versions.**
    ```bash
    cd app
@@ -40,9 +42,9 @@ This page is for whoever publishes a release of the app: the number, the what's-
    - **Check the version:** the versions of the three files and the entry in `whats-new.json`.
    - **Linux** (Ubuntu 22.04): `.deb`, `.rpm` and AppImage. **Windows:** the installer. The names carry no version: `Kosmotheka-linux-x86_64.AppImage`, `Kosmotheka-linux-amd64.deb`, `Kosmotheka-linux-x86_64.rpm`, `Kosmotheka-windows-x64-setup.exe`.
    - **The draft release,** with the four files, a `SHA256SUMS` and, as its body, the English lines of the version in `whats-new.json`.
-   - **Android:** builds the `.aab`, checks that it is signed and uploads it to Google Play as a **draft** release, to the track named by the `PLAY_TRACK` variable of the `release` environment (`internal` if it does not exist; `alpha` is the closed test).
+   - **Android:** builds the `.aab`, checks that it is signed and uploads it to Google Play with its what's-new text, to the track named by the `PLAY_TRACK` variable of the `release` environment (`internal` if it does not exist; `alpha` is the closed test; `production`, everyone). It sends it **straight to review**: your yes is approving the `release` environment when the workflow asks. As soon as Google approves it, it goes out on its own.
 4. **Review and publish the draft** on GitHub (*Releases*). Until then nobody sees it, and the `…/releases/latest/download/…` links still give the previous version.
-5. **In Google Play,** open the track, review the draft release, add the notes (they come from `whats-new.json`) and send it for review.
+5. **In Google Play** there is nothing to do: check in the console that the release is "In review" and, within a day or two, published.
 6. **In the Snap Store** (snapcraft.io › *My snaps* › kosmotheka › *Releases*): the store builds every push to `main` by itself and puts it in *edge*. Install the tag's revision (`sudo snap refresh kosmotheka --edge`), try it and promote it to *stable*. Until then, whoever has it installed keeps the previous one.
 
 To rehearse without publishing, run the workflow by hand (*Actions › Release › Run workflow*): it builds everything and keeps the files as workflow artifacts (14 days), but creates no release and uploads nothing to Google Play. Without the Android secrets, the `.aab` is built unsigned and the summary says so.

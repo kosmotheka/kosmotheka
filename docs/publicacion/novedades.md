@@ -1,6 +1,6 @@
 # Novedades de cada versión
 
-> Borradores del texto «Novedades de esta versión» de Google Play (máximo 500 caracteres por idioma). El maintainer elige el número de versión y da el texto por bueno antes de publicar.
+> Borradores del texto «Novedades de esta versión» de Google Play (máximo 500 caracteres por idioma). El maintainer elige el número de versión y da el texto por bueno antes de etiquetar. **Desde el 3/12/2026 el workflow lo sube tal cual** (`app/scripts/play-notes.mjs`): cada versión necesita su sección `## X.Y.Z (…)` con una línea `- es-ES: …` y otra `- en-US: …`, y nada más que empiece así.
 
 ## 1.0.0 (20/11/2026)
 

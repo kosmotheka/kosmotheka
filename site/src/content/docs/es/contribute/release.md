@@ -21,6 +21,8 @@ Esta página es para quien publica una versión de la app: el número, las noved
 
    **Cada versión que se sube a Google Play tiene que subir de número:** Google rechaza un `versionCode` repetido. Tauri lo calcula a partir de `version` (`0.1.0` → `1000`).
 2. **Las novedades.** Las líneas de lo que cambia para la gente viven en `app/src/whats-new.json`, bajo la clave `next` mientras la versión no tiene número. Al elegirlo: copia esas líneas, tal cual, a la página de la guía «Novedades de cada versión» (`using-the-app/whats-new.md`, en los dos idiomas), que guarda todo el detalle; después **condénsalas** en el fichero (como mucho 5 líneas de unos 250 caracteres: una por cosa grande y lo pequeño junto en una que empieza por «Además:»; las que llevan interruptor conservan lo que cuentan de privacidad) y renombra `next` por el número (`"0.2.1"`, por ejemplo). La app enseña el resumen y enlaza con la guía. Después, `cd app && npm run check:whats-new` tiene que pasar: comprueba que la versión de la app tiene su entrada, no que esté completa; léela.
+
+   **El texto de Google Play** va en `docs/publicacion/novedades.md`, en la sección de la versión (`## 1.2.0 (fecha)`), con una línea `- es-ES: …` y otra `- en-US: …` de como mucho 500 caracteres cada una. El workflow la sube tal cual: `cd app && node scripts/play-notes.mjs 1.2.0` comprueba que está bien antes de etiquetar, y si falta o se pasa de largo, la etiqueta falla antes de compilar.
 3. **La lista de licencias, con las versiones exactas.**
    ```bash
    cd app
@@ -40,9 +42,9 @@ Esta página es para quien publica una versión de la app: el número, las noved
    - **Comprobar la versión:** las versiones de los tres archivos y la entrada de `whats-new.json`.
    - **Linux** (Ubuntu 22.04): `.deb`, `.rpm` y AppImage. **Windows:** el instalador. Los nombres no llevan versión: `Kosmotheka-linux-x86_64.AppImage`, `Kosmotheka-linux-amd64.deb`, `Kosmotheka-linux-x86_64.rpm`, `Kosmotheka-windows-x64-setup.exe`.
    - **El *release* en borrador,** con los cuatro archivos, un `SHA256SUMS` y, de cuerpo, las líneas en inglés de la versión en `whats-new.json`.
-   - **Android:** compila el `.aab`, comprueba que va firmado y lo sube a Google Play como versión en **borrador**, a la pista que diga la variable `PLAY_TRACK` del entorno `release` (`internal` si no existe; `alpha` es la prueba cerrada).
+   - **Android:** compila el `.aab`, comprueba que va firmado y lo sube a Google Play con su texto de novedades, a la pista que diga la variable `PLAY_TRACK` del entorno `release` (`internal` si no existe; `alpha` es la prueba cerrada; `production`, todo el mundo). La envía **directamente a revisión**: tu sí es aprobar el entorno `release` cuando el workflow lo pide. En cuanto Google la aprueba, sale sola.
 4. **Revisa y publica el borrador** en GitHub (*Releases*). Hasta entonces nadie lo ve, y los enlaces `…/releases/latest/download/…` siguen dando la versión anterior.
-5. **En Google Play,** abre la pista, revisa la versión en borrador, añade las notas (salen de `whats-new.json`) y envíala a revisión.
+5. **En Google Play** no hay que hacer nada: mira en la consola que la versión está «En revisión» y, en uno o dos días, publicada.
 6. **En la Snap Store** (snapcraft.io › *My snaps* › kosmotheka › *Releases*): la tienda compila sola cada push a `main` y lo deja en *edge*. Instala la revisión de la etiqueta (`sudo snap refresh kosmotheka --edge`), pruébala y pásala a *stable*. Hasta entonces, quien la tiene instalada sigue con la anterior.
 
 Para ensayar sin publicar, lanza el workflow a mano (*Actions › Release › Run workflow*): compila todo y deja los archivos como artefactos del workflow (14 días), pero no crea el *release* ni sube nada a Google Play. Sin los secretos de Android, el `.aab` sale sin firmar y el resumen lo dice.

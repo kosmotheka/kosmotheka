@@ -48,6 +48,13 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+      # A tag goes to Google Play with its «What's new», so a missing or too long text stops it before anything builds.
+      - name: The Google Play text is ready
+        if: github.ref_type == 'tag'
+        env:
+          VERSION: ${{ steps.read.outputs.version }}
+        run: node scripts/play-notes.mjs "$VERSION"
+        working-directory: app
 
   linux:
     name: Linux (.deb, .rpm, AppImage)
@@ -276,7 +283,14 @@ jobs:
           echo "### Not uploaded to Google Play" >> "$GITHUB_STEP_SUMMARY"
           echo "PLAY_SERVICE_ACCOUNT_JSON is not set in the \`release\` environment." >> "$GITHUB_STEP_SUMMARY"
           echo "::warning::Not uploaded to Google Play: PLAY_SERVICE_ACCOUNT_JSON is not set"
-      # A draft release in the track: the maintainer moves it on from the Play Console. The first upload of an
+      - name: Google Play text
+        if: github.ref_type == 'tag' && steps.key.outputs.signed == 'true' && steps.key.outputs.play == 'true'
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: node scripts/play-notes.mjs "$VERSION" "$RUNNER_TEMP/whatsnew"
+        working-directory: app
+      # Sent to Google's review with its text, with no step in the Play Console: the approval of the `release`
+      # environment is the maintainer's yes. Once Google approves, it goes out on its own. The first upload of an
       # app is always by hand, the API only works with apps that already exist there (D74).
       - name: Upload to Google Play
         if: github.ref_type == 'tag' && steps.key.outputs.signed == 'true' && steps.key.outputs.play == 'true'
@@ -285,6 +299,8 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: app.kosmotheka
           releaseFiles: ${{ steps.bundle.outputs.path }}
-          # `internal` by default; `alpha` is the closed test. Set PLAY_TRACK in the `release` environment.
+          # `internal` by default; `alpha` is the closed test, `production` everyone. Set PLAY_TRACK in the
+          # `release` environment.
           tracks: ${{ vars.PLAY_TRACK || 'internal' }}
-          status: draft
+          status: completed
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
