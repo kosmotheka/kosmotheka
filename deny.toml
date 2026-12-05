@@ -14,6 +14,11 @@ ignore = [
   # that pin which dates are valid, so devices on both sides of the change
   # accept the same operations (ROADMAP).
   { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; replacement planned" },
+  # The flaw is in curve25519-dalek's AVX-512 backend, which version 4 (through
+  # spake2, pairing by number) only uses when built with nightly; the app is
+  # built with stable. There is no 4.x fix and spake2 has no release on 5 yet:
+  # drop this when it does. Version 5, through ed25519-dalek, is at 5.1.0.
+  { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4 uses AVX-512 only on nightly; spake2 has no release on 5" },
 ]
 
 [licenses]
