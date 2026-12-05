@@ -1,12 +1,13 @@
 use std::str::FromStr;
 
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use url::Url;
 
 use crate::genre::{GENRES, genres_of};
 use crate::isbn::{Isbn, IsbnError};
+use crate::operation::parse_date;
 use crate::schema::Entity;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -383,7 +384,7 @@ pub struct ValidCopy {
     pub format: Format,
     pub quantity: u32,
     pub location: Option<String>,
-    pub acquired_on: Option<NaiveDate>,
+    pub acquired_on: Option<Date>,
     pub platform: Option<String>,
     pub seasons: Option<String>,
 }
@@ -733,13 +734,13 @@ impl CopyInput {
         }
 
         let acquired_on = match clean(self.acquired_on) {
-            Some(raw) => match NaiveDate::parse_from_str(&raw, "%Y-%m-%d") {
-                Ok(date) => Some(date),
-                Err(_) => {
+            Some(raw) => {
+                let date = parse_date(&raw);
+                if date.is_none() {
                     errors.push(FieldError::new("acquiredOn", ErrorCode::InvalidDate));
-                    None
                 }
-            },
+                date
+            }
             None => None,
         };
 
@@ -868,7 +869,7 @@ mod tests {
         let valid = book.validate().unwrap();
 
         assert_eq!(valid.edition.isbn.unwrap().as_str(), "9780306406157");
-        assert_eq!(valid.copy.acquired_on, NaiveDate::from_ymd_opt(2026, 9, 24));
+        assert_eq!(valid.copy.acquired_on, Some(jiff::civil::date(2026, 9, 24)));
     }
 
     #[test]
