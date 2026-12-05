@@ -2545,8 +2545,8 @@ name = "kosmotheka-domain"
 version = "1.0.0"
 dependencies = [
  "base64 0.23.1",
- "chrono",
  "ed25519-dalek",
+ "jiff",
  "serde",
  "serde_json",
  "sha2 0.11.1",

@@ -9,11 +9,6 @@ all-features = true
 # nothing to switch to until Tauri does (audit SEG-008).
 unmaintained = "workspace"
 ignore = [
-  # chrono is unmaintained but has no known flaw; the domain only parses and
-  # writes dates with it. Moving to jiff or time waits for conformance cases
-  # that pin which dates are valid, so devices on both sides of the change
-  # accept the same operations (ROADMAP).
-  { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained, no flaw; replacement planned" },
   # The flaw is in curve25519-dalek's AVX-512 backend, which version 4 (through
   # spake2, pairing by number) only uses when built with nightly; the app is
   # built with stable. There is no 4.x fix and spake2 has no release on 5 yet:

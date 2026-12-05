@@ -892,6 +892,260 @@
     }
   },
   {
+    "name": "date on the 29th of February of a leap year",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "2024-02-29"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "valid"
+    }
+  },
+  {
+    "name": "date on the 29th of February of a common year",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "2026-02-29"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
+    "name": "date without the leading zeros",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "2026-9-4"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
+    "name": "date with one leading zero missing",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "2026-09-4"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
+    "name": "date with a plus sign before the year",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "+2026-01-01"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
+    "name": "date with a space before it",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": " 2026-01-01"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
+    "name": "date with a five-digit year",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "12026-01-01"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
+    "name": "date in the year 0000, which the calendar does not have",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "0000-01-01"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
+    "name": "date in the year 0001",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "0001-01-01"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "valid"
+    }
+  },
+  {
+    "name": "date with month 00",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000001",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "copy.edit",
+      "changes": [
+        {
+          "entity": "copy",
+          "id": "01997c7e-0000-7000-8000-000000000013",
+          "action": "update",
+          "fields": {
+            "acquired_on": "2026-00-10"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "acquired_on"
+    }
+  },
+  {
     "name": "value outside the allowed list",
     "operation": {
       "id": "01997c7e-0000-7000-8000-000000000001",
@@ -3426,6 +3680,186 @@
           "action": "update",
           "fields": {
             "trashed_at": "2026-10-27T25:30:00.000Z",
+            "trashed_by": "01997c7e-0000-7000-8000-000000000013"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "trashed_at"
+    }
+  },
+  {
+    "name": "a trash moment on the 29th of February of a leap year",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000179",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "book.trash",
+      "changes": [
+        {
+          "entity": "edition",
+          "id": "01997c7e-0000-7000-8000-0000000000e1",
+          "action": "update",
+          "fields": {
+            "trashed_at": "2024-02-29T00:00:00.000Z",
+            "trashed_by": "01997c7e-0000-7000-8000-000000000013"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "valid"
+    }
+  },
+  {
+    "name": "a trash moment on a date that does not exist (29 February of a common year)",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000179",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "book.trash",
+      "changes": [
+        {
+          "entity": "edition",
+          "id": "01997c7e-0000-7000-8000-0000000000e1",
+          "action": "update",
+          "fields": {
+            "trashed_at": "2026-02-29T00:00:00.000Z",
+            "trashed_by": "01997c7e-0000-7000-8000-000000000013"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "trashed_at"
+    }
+  },
+  {
+    "name": "a trash moment not on the clock: a leap second",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000179",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "book.trash",
+      "changes": [
+        {
+          "entity": "edition",
+          "id": "01997c7e-0000-7000-8000-0000000000e1",
+          "action": "update",
+          "fields": {
+            "trashed_at": "2026-12-31T23:59:60.000Z",
+            "trashed_by": "01997c7e-0000-7000-8000-000000000013"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "trashed_at"
+    }
+  },
+  {
+    "name": "a trash moment at the start of 1970",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000179",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "book.trash",
+      "changes": [
+        {
+          "entity": "edition",
+          "id": "01997c7e-0000-7000-8000-0000000000e1",
+          "action": "update",
+          "fields": {
+            "trashed_at": "1970-01-01T00:00:00.000Z",
+            "trashed_by": "01997c7e-0000-7000-8000-000000000013"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "valid"
+    }
+  },
+  {
+    "name": "a trash moment at the last millisecond of 9999",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000179",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "book.trash",
+      "changes": [
+        {
+          "entity": "edition",
+          "id": "01997c7e-0000-7000-8000-0000000000e1",
+          "action": "update",
+          "fields": {
+            "trashed_at": "9999-12-31T23:59:59.999Z",
+            "trashed_by": "01997c7e-0000-7000-8000-000000000013"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "valid"
+    }
+  },
+  {
+    "name": "a trash moment before 1970, not on the clock of an hlc",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000179",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "book.trash",
+      "changes": [
+        {
+          "entity": "edition",
+          "id": "01997c7e-0000-7000-8000-0000000000e1",
+          "action": "update",
+          "fields": {
+            "trashed_at": "1969-12-31T23:59:59.999Z",
+            "trashed_by": "01997c7e-0000-7000-8000-000000000013"
+          }
+        }
+      ],
+      "previous": null
+    },
+    "expect": {
+      "result": "invalid",
+      "code": "wrong_type",
+      "change": 0,
+      "field": "trashed_at"
+    }
+  },
+  {
+    "name": "a trash moment with a space in place of the T",
+    "operation": {
+      "id": "01997c7e-0000-7000-8000-000000000179",
+      "library": "01997c7e-0000-7000-8000-00000000aaaa",
+      "hlc": "0001727222222222-00000000-01997c7e-0000-7000-8000-0000000000ff",
+      "intent": "book.trash",
+      "changes": [
+        {
+          "entity": "edition",
+          "id": "01997c7e-0000-7000-8000-0000000000e1",
+          "action": "update",
+          "fields": {
+            "trashed_at": "2026-10-27 18:30:00.000Z",
             "trashed_by": "01997c7e-0000-7000-8000-000000000013"
           }
         }

@@ -1,7 +1,11 @@
 //! Every write is an operation: an atomic batch of entity changes with an intent
 //! label (D25). See docs/architecture/operations.md.
 
-use chrono::NaiveDate;
+use std::ops::Range;
+use std::str::FromStr;
+
+use jiff::SignedDuration;
+use jiff::civil::{Date, DateTime, Time};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use uuid::Uuid;
@@ -224,9 +228,7 @@ fn matches_type(spec: &FieldSpec, value: &Value) -> bool {
         // No NUL: PostgreSQL's JSONB cannot hold it, so the cloud would refuse what the app accepted.
         FieldType::Text => value.as_str().is_some_and(|s| !s.contains('\0')),
         FieldType::Integer => value.is_i64(),
-        FieldType::Date => value
-            .as_str()
-            .is_some_and(|s| NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok()),
+        FieldType::Date => value.as_str().is_some_and(|s| parse_date(s).is_some()),
         FieldType::Timestamp => value.as_str().is_some_and(is_timestamp),
         FieldType::OneOf(allowed) => value.as_str().is_some_and(|s| allowed.contains(&s)),
         FieldType::Boolean => value.is_boolean(),
@@ -281,24 +283,73 @@ fn is_timestamp(text: &str) -> bool {
     timestamp_millis(text).is_some()
 }
 
+/// The first moment an `hlc` counts from.
+const EPOCH: DateTime = DateTime::constant(1970, 1, 1, 0, 0, 0, 0);
+
 /// The one writing of a moment (D105), from milliseconds since 1970, the scale of an `hlc`.
 pub fn timestamp_text(millis: u64) -> String {
-    let millis = i64::try_from(millis).unwrap_or(i64::MAX);
-    chrono::DateTime::from_timestamp_millis(millis)
-        .unwrap_or_default()
-        .format("%Y-%m-%dT%H:%M:%S%.3fZ")
-        .to_string()
+    let at = i64::try_from(millis)
+        .ok()
+        .and_then(|millis| EPOCH.checked_add(SignedDuration::from_millis(millis)).ok())
+        .unwrap_or(EPOCH);
+    format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:{:02}.{:03}Z",
+        at.year(),
+        at.month(),
+        at.day(),
+        at.hour(),
+        at.minute(),
+        at.second(),
+        at.millisecond()
+    )
 }
 
 /// The milliseconds since 1970 of a timestamp written as the spec says (D105), the scale of an `hlc`; `None` for
 /// any other writing, or a moment before 1970.
 pub fn timestamp_millis(text: &str) -> Option<u64> {
-    if text.len() != 24 || !text.is_ascii() || !text.ends_with('Z') {
+    let bytes = text.as_bytes();
+    if bytes.len() != 24
+        || !text.is_ascii()
+        || bytes[10] != b'T'
+        || bytes[13] != b':'
+        || bytes[16] != b':'
+        || bytes[19] != b'.'
+        || bytes[23] != b'Z'
+    {
         return None;
     }
-    let moment =
-        chrono::NaiveDateTime::parse_from_str(&text[..23], "%Y-%m-%dT%H:%M:%S%.3f").ok()?;
-    u64::try_from(moment.and_utc().timestamp_millis()).ok()
+    let time = Time::new(
+        digits(text, 11..13)?,
+        digits(text, 14..16)?,
+        digits(text, 17..19)?,
+        digits::<i32>(text, 20..23)? * 1_000_000,
+    )
+    .ok()?;
+    let moment = parse_date(&text[..10])?.to_datetime(time);
+    u64::try_from(moment.duration_since(EPOCH).as_millis()).ok()
+}
+
+/// A date as the spec writes it, `YYYY-MM-DD` and nothing else, that exists on the calendar from year 1.
+pub(crate) fn parse_date(text: &str) -> Option<Date> {
+    let bytes = text.as_bytes();
+    if bytes.len() != 10 || !text.is_ascii() || bytes[4] != b'-' || bytes[7] != b'-' {
+        return None;
+    }
+    let year = digits(text, 0..4)?;
+    if year == 0 {
+        return None;
+    }
+    Date::new(year, digits(text, 5..7)?, digits(text, 8..10)?).ok()
+}
+
+/// The number written in `text[range]` with ASCII digits alone (`parse` would also take a `+`).
+fn digits<T: FromStr>(text: &str, range: Range<usize>) -> Option<T> {
+    let part = text.get(range)?;
+    if part.bytes().all(|byte| byte.is_ascii_digit()) {
+        part.parse().ok()
+    } else {
+        None
+    }
 }
 
 /// Dot-separated lowercase words, such as `book.add` or `copy.lend`.
@@ -447,6 +498,27 @@ mod tests {
         assert_eq!(text, "2024-09-24T23:56:40.010Z");
         assert_eq!(timestamp_millis(&text), Some(1_727_222_200_010));
         assert_eq!(timestamp_millis("2024-09-24T23:56:40Z"), None);
+    }
+
+    #[test]
+    fn the_ends_of_the_clock_are_written_and_read_back() {
+        let last = 253_402_300_799_999;
+        assert_eq!(timestamp_text(0), "1970-01-01T00:00:00.000Z");
+        assert_eq!(timestamp_text(last), "9999-12-31T23:59:59.999Z");
+        assert_eq!(timestamp_millis(&timestamp_text(last)), Some(last));
+        assert_eq!(timestamp_text(last + 1), "1970-01-01T00:00:00.000Z");
+        assert_eq!(timestamp_text(u64::MAX), "1970-01-01T00:00:00.000Z");
+    }
+
+    #[test]
+    fn a_date_reads_back_as_it_was_written() {
+        for text in ["0001-01-01", "2024-02-29", "9999-12-31"] {
+            assert_eq!(
+                parse_date(text).map(|date| date.to_string()).as_deref(),
+                Some(text)
+            );
+        }
+        assert_eq!(parse_date("2026-9-4"), None);
     }
 
     #[test]
