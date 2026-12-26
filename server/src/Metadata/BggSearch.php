@@ -59,7 +59,7 @@ final readonly class BggSearch
         $candidates = [];
         foreach ($hits as $hit) {
             $detail = $details[$hit->id] ?? new BggDetail();
-            $candidates[] = ['external_id' => $hit->id, 'title' => $detail->title ?? $hit->title, 'year' => $hit->year] + \array_slice($detail->toArray(), 1);
+            $candidates[] = ['external_id' => $hit->id, 'title' => $detail->title ?? $hit->title, 'year' => $hit->year] + $detail->toArray();
         }
 
         return $candidates;

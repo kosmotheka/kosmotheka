@@ -174,7 +174,7 @@ final class GoogleBooksLookupTest extends WebTestCase
         yield 'a bad check digit' => ['9788408176038'];
         yield 'too short' => ['97884081'];
         yield 'not a book prefix' => ['1234567890123'];
-        yield 'dots' => ['..'];
+        yield 'dots' => ['...'];
         yield 'a line break' => ["9788408176039\n"];
         yield 'a line break inside' => ["97884081\n76039"];
         yield 'very long' => [str_repeat('9', 5000)];
@@ -194,6 +194,19 @@ final class GoogleBooksLookupTest extends WebTestCase
 
         self::assertResponseStatusCodeSame(422);
         self::assertSame('invalid_isbn', $body['error'] ?? null);
+        self::assertSame(0, FakeGoogleBooksApi::calls());
+        self::assertSame(0, $this->cacheRows());
+    }
+
+    /** Clients resolve ".." before they send an address: the router knows no route with one, so it never gets here. */
+    public function testAnAddressThatClimbsIsNotFound(): void
+    {
+        $client = $this->world();
+        $ada = $this->account($client, 'ada@example.com');
+
+        $client->request('GET', '/v1/metadata/google-books/isbn/..', server: $ada['headers']);
+
+        self::assertResponseStatusCodeSame(404);
         self::assertSame(0, FakeGoogleBooksApi::calls());
         self::assertSame(0, $this->cacheRows());
     }
