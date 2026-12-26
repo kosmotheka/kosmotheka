@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import {
   type BookDetail,
@@ -1734,11 +1735,11 @@ function LanguageSelect({ value, onChange }: { value: string; onChange: (code: s
   // On a phone the system's own picker: a long list scrolls and opens reliably there.
   if (!desktop) {
     return (
-      <select
+      <NativeSelect
         id="language"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30"
+        className="h-8"
       >
         <option value="">{t("form.placeholders.noLanguage")}</option>
         {options.map(({ code, name }) => (
@@ -1746,7 +1747,7 @@ function LanguageSelect({ value, onChange }: { value: string; onChange: (code: s
             {name}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     );
   }
   return (

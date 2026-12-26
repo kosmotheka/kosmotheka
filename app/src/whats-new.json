@@ -3,6 +3,10 @@
     {
       "es": "Un arreglo de seguridad: alguien conectado a tu misma wifi podía hacer que la app se cerrara de golpe enviándole un mensaje preparado para ello. No daba acceso a tus datos.",
       "en": "A security fix: someone on the same Wi-Fi as you could make the app close suddenly by sending it a message made for that. It gave no access to your data."
+    },
+    {
+      "es": "En Linux, con el tema oscuro y la ventana estrecha, ya se leen los desplegables de los filtros y del idioma de un libro.",
+      "en": "On Linux, with the dark theme and a narrow window, the drop-down lists of the filters and of a book's language can now be read."
     }
   ],
   "1.0.0": [

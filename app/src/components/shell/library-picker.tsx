@@ -79,7 +79,7 @@ export function LibraryPicker({ open, desktop }: { open: boolean; desktop: boole
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="gap-0 px-0 pb-4 sm:max-w-md">
-          <div className="flex items-baseline justify-between px-6 pb-2">
+          <div className="flex items-baseline justify-between pr-12 pl-6 pb-2">
             <DialogTitle>{t("nav.libraries")}</DialogTitle>
             <span className="text-[13px] text-muted-foreground">{count}</span>
           </div>
