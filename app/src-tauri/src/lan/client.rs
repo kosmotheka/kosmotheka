@@ -1895,4 +1895,76 @@ mod tests {
         );
         assert!(desk_covers.has(&real));
     }
+
+    /// Posts `body` as it is to the desk, as `auth` (device and secret) or as nobody.
+    async fn post_raw(
+        desk: &Serving,
+        path: &str,
+        auth: Option<(&str, &str)>,
+        body: String,
+    ) -> reqwest::Result<StatusCode> {
+        let mut request = pinned_client(desk.identity.fingerprint())
+            .unwrap()
+            .post(format!("https://{}{path}", desk.server.address))
+            .header("content-type", "application/json")
+            .body(body);
+        if let Some((device_id, secret)) = auth {
+            request = request.header("x-device-id", device_id).bearer_auth(secret);
+        }
+        Ok(request.send().await?.status())
+    }
+
+    /// A push whose one change carries a value that nests past serde_json's depth limit (RUSTSEC-2026-0650).
+    fn nested_push(database: &Database) -> String {
+        const MARK: &str = "nested value goes here";
+        let from_scratch = [(home(database), Default::default())].into();
+        let mut operations =
+            crate::sync::operations_since(&database.lock().unwrap(), &from_scratch).unwrap();
+        operations.truncate(1);
+        operations[0].operation.changes[0]
+            .fields
+            .insert("name".into(), MARK.into());
+        let mut nested = "1".to_owned();
+        for _ in 0..300 {
+            let text = format!("{}{nested}{}", "[".repeat(120), "]".repeat(120))
+                .replace('\\', "\\u005c")
+                .replace('"', "\\u0022");
+            nested = format!(r#"{{"$serde_json::private::RawValue":"{text}"}}"#);
+        }
+        let body = serde_json::to_string(&PushRequest { operations }).unwrap();
+        assert!(body.contains(MARK));
+        body.replace(&format!("\"{MARK}\""), &nested)
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn what_a_stranger_sends_is_not_even_read() {
+        let desk = serve().await;
+        for path in ["/v1/sync/pull", "/v1/sync/push", "/v1/covers/inventory"] {
+            for auth in [None, Some(("a-stranger", "a-guess"))] {
+                let status = post_raw(&desk, path, auth, "not json".into())
+                    .await
+                    .unwrap();
+                assert_eq!(status, StatusCode::UNAUTHORIZED, "{path}");
+            }
+        }
+    }
+
+    #[tokio::test(flavor = "multi_thread")]
+    async fn a_value_nested_without_end_does_not_bring_the_app_down() {
+        let desk = serve().await;
+        add(&desk.database, "On the desk");
+        let (device_id, secret) = (ops::new_id(), "known to both");
+        crate::lan::save_client(&desk.database.lock().unwrap(), &device_id, "Phone", secret)
+            .unwrap();
+        let body = nested_push(&desk.database);
+
+        // Both a stranger and a paired device whose app was modified.
+        for auth in [None, Some((device_id.as_str(), secret))] {
+            let status = post_raw(&desk, "/v1/sync/push", auth, body.clone())
+                .await
+                .unwrap();
+            assert!(status.is_client_error(), "{status}");
+        }
+        assert_eq!(titles(&desk.database), ["On the desk"]);
+    }
 }

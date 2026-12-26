@@ -5,8 +5,9 @@ use std::net::SocketAddr;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use axum::body::Bytes;
-use axum::extract::{DefaultBodyLimit, Path, State};
+use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{HeaderMap, StatusCode};
+use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
@@ -91,11 +92,7 @@ pub fn start(
 }
 
 fn router(state: ServerState) -> Router {
-    Router::new()
-        .route("/v1/hello", get(hello))
-        .route("/v1/pair", post(pair))
-        .route("/v1/pair/pin/start", post(pin_start))
-        .route("/v1/pair/pin/finish", post(pin_finish))
+    let paired = Router::new()
         .route("/v1/sync/pull", post(pull))
         .route("/v1/sync/push", post(push))
         .route("/v1/covers/inventory", post(cover_inventory))
@@ -105,7 +102,26 @@ fn router(state: ServerState) -> Router {
                 .put(cover_put)
                 .layer(DefaultBodyLimit::max(MAX_COVER_BYTES)),
         )
+        .route_layer(middleware::from_fn_with_state(state.clone(), only_paired));
+    Router::new()
+        .route("/v1/hello", get(hello))
+        .route("/v1/pair", post(pair))
+        .route("/v1/pair/pin/start", post(pin_start))
+        .route("/v1/pair/pin/finish", post(pin_finish))
+        .merge(paired)
         .with_state(state)
+}
+
+/// Turns strangers away before their body is read: a handler only runs once its body is parsed. The handlers
+/// check again, under the same lock as their work.
+async fn only_paired(
+    State(state): State<ServerState>,
+    request: Request,
+    next: Next,
+) -> std::result::Result<Response, ApiError> {
+    let headers = request.headers().clone();
+    blocking(move || authorized_client(&*state.database.lock()?, &headers)).await?;
+    Ok(next.run(request).await)
 }
 
 /// Errors as HTTP statuses the client maps back to reasons.
