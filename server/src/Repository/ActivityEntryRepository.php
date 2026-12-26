@@ -29,7 +29,7 @@ final class ActivityEntryRepository extends ServiceEntityRepository
      */
     public function search(?Uuid $account, ?Uuid $library, ?ActivityKind $kind, ?\DateTimeImmutable $since, ?\DateTimeImmutable $until, int $limit): array
     {
-        $query = $this->createQueryBuilder('a')->orderBy('a.occurredAt', 'DESC')->addOrderBy('a.id', 'DESC')->setMaxResults($limit);
+        $query = $this->createQueryBuilder('a')->orderBy('a.occurredAt', \SortDirection::Descending)->addOrderBy('a.id', \SortDirection::Descending)->setMaxResults($limit);
         if ($account instanceof Uuid) {
             // Either: whose it was (the author) or whose session uploaded it (SEG-041).
             $query->andWhere('a.accountId = :account OR a.uploadedByAccountId = :account')->setParameter('account', $account, 'uuid');

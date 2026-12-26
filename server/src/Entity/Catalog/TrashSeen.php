@@ -21,7 +21,7 @@ final readonly class TrashSeen
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne(targetEntity: CloudLibrary::class)]
-        #[ORM\JoinColumn(name: 'cloud_library_id', nullable: false, onDelete: 'CASCADE', foreignKeyName: 'fk_catalog_trash_seen_cloud_library')]
+        #[ORM\JoinColumn(name: 'cloud_library_id', onDelete: 'CASCADE', foreignKeyName: 'fk_catalog_trash_seen_cloud_library')]
         private CloudLibrary $cloudLibrary,
         /** The catalog entity, as operations name it (`edition`, `copy`, `tag`, `series`). */
         #[ORM\Id]

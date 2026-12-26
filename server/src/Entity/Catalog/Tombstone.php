@@ -20,7 +20,7 @@ final class Tombstone
     public function __construct(
         #[ORM\Id]
         #[ORM\ManyToOne(targetEntity: CloudLibrary::class)]
-        #[ORM\JoinColumn(name: 'cloud_library_id', nullable: false, onDelete: 'CASCADE', foreignKeyName: 'fk_catalog_tombstones_cloud_library')]
+        #[ORM\JoinColumn(name: 'cloud_library_id', onDelete: 'CASCADE', foreignKeyName: 'fk_catalog_tombstones_cloud_library')]
         private readonly CloudLibrary $cloudLibrary,
         #[ORM\Id]
         #[ORM\Column(name: 'entity', type: Types::TEXT)]
