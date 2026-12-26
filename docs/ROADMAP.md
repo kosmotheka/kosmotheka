@@ -18,7 +18,7 @@
 | 5 | Personas, roles y peticiones | Mi hijo ve la familiar, marca lo leído y pide; yo apruebo | ✅ |
 | 6 | Catálogo general | Cualquier tipo de cosa, series, lo que falta y lo que deseo | ✅ |
 | 7 | La nube | Registro con email, sincronizar a distancia, todos los proveedores | ✅ (cerrada el 25/10/2026) |
-| 8 | Publicación | La app en la tienda de Android y una landing | En curso: prueba cerrada superada; la 1.0.0 espera el acceso a producción de Google Play (pedido el 20/11/2026) |
+| 8 | Publicación | La app en la tienda de Android y una landing | En curso: la 1.0.0, publicada en Google Play (acceso a producción aprobado el 22/11/2026); la 1.0.1, preparada el 26/12/2026 |
 
 Las fases terminan en la 8, el lanzamiento (decidido el 24/10/2026). Lo que viene después son **temas en orden de prioridad**, sin número; cada uno dice qué fase era, para que las decisiones y notas antiguas que la citan se sigan encontrando:
 
