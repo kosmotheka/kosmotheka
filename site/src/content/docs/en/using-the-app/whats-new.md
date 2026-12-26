@@ -9,6 +9,11 @@ Here is each version in **full detail**. The app shows you a summary when it is 
 
 When a change alters what leaves your device, the app also shows you a **switch**, so that you can decide whether you want it. Here we call it a "switch".
 
+## Version 1.0.1
+
+- A security fix: someone on the same Wi-Fi as you could make the app close suddenly by sending it a message made for that. It gave no access to your data.
+- On Linux, with the dark theme and a narrow window, the drop-down lists of the filters and of a book's language can now be read.
+
 ## Version 1.0.0
 
 - Kosmotheka leaves the closed test: it is now on Google Play for anyone, as well as on Windows and Linux. Thanks to everyone who tried it and told us what went wrong.

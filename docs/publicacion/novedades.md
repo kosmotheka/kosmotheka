@@ -2,6 +2,17 @@
 
 > Borradores del texto «Novedades de esta versión» de Google Play (máximo 500 caracteres por idioma). El maintainer elige el número de versión y da el texto por bueno antes de etiquetar. **Desde el 3/12/2026 el workflow lo sube tal cual** (`app/scripts/play-notes.mjs`): cada versión necesita su sección `## X.Y.Z (…)` con una línea `- es-ES: …` y otra `- en-US: …`, y nada más que empiece así.
 
+## 1.0.1 (26/12/2026)
+
+**Lleva:** el arreglo de `serde_json` y de las rutas de la red local (#128), las dependencias de diciembre (#130) y tres detalles de aspecto (#137). El servidor ya está desplegado y no depende de esta versión. Es la primera que el workflow envía directamente a producción (`PLAY_TRACK=production`).
+
+Las líneas de la app son las dos de `whats-new.json`. La de Linux no va en Google Play.
+
+**Texto para Google Play** (247 y 212 caracteres):
+
+- es-ES: Un arreglo de seguridad: alguien conectado a tu misma wifi podía hacer que la app se cerrara de golpe enviándole un mensaje preparado para ello. No daba acceso a tus datos. También hemos puesto al día los componentes con los que está hecha la app.
+- en-US: A security fix: someone on the same Wi-Fi as you could make the app close suddenly by sending it a message made for that. It gave no access to your data. We have also updated the components the app is built with.
+
 ## 1.0.0 (20/11/2026)
 
 **La primera versión en producción de Google Play.** Se etiqueta cuando Google apruebe el acceso a producción (pedido el 20/11/2026; puede tardar hasta 7 días): la primera línea dice que ya está en Google Play. Solo la app: el servidor no cambia. **Con ella, desplegar la web**: la página de descargas enlaza ya con la ficha de Google Play. El workflow sube el `.aab` a la pista de `PLAY_TRACK` (hoy `alpha`, la prueba cerrada); esta vez, en Play Console, se pasa de la prueba cerrada a producción. Después se decide si `PLAY_TRACK` pasa a `production`.

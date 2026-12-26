@@ -11,6 +11,11 @@ Cuando una novedad cambia lo que se envía desde tu móvil u ordenador a interne
 
 Hasta la 0.7.0, la app enseñaba estas mismas líneas; desde la 0.8.0 enseña un resumen. Si una palabra no te suena: [La nube](../the-cloud/) explica la nube, el servidor y el segundo factor (el código extra al entrar, de la «app de autenticación»); [Compartir en casa](../share-at-home/), qué es emparejar; y el ISBN es el número que traen los libros junto al código de barras.
 
+## Versión 1.0.1
+
+- Un arreglo de seguridad: alguien conectado a tu misma wifi podía hacer que la app se cerrara de golpe enviándole un mensaje preparado para ello. No daba acceso a tus datos.
+- En Linux, con el tema oscuro y la ventana estrecha, ya se leen los desplegables de los filtros y del idioma de un libro.
+
 ## Versión 1.0.0
 
 - Kosmotheka sale de la prueba cerrada: ya está en Google Play para cualquiera, además de en Windows y Linux. Gracias a quienes la habéis probado y nos habéis contado qué fallaba.

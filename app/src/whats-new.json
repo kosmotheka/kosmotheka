@@ -1,5 +1,5 @@
 {
-  "next": [
+  "1.0.1": [
     {
       "es": "Un arreglo de seguridad: alguien conectado a tu misma wifi podía hacer que la app se cerrara de golpe enviándole un mensaje preparado para ello. No daba acceso a tus datos.",
       "en": "A security fix: someone on the same Wi-Fi as you could make the app close suddenly by sending it a message made for that. It gave no access to your data."
