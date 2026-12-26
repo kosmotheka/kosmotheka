@@ -1958,13 +1958,16 @@ mod tests {
             .unwrap();
         let body = nested_push(&desk.database);
 
-        // Both a stranger and a paired device whose app was modified.
-        for auth in [None, Some((device_id.as_str(), secret))] {
-            let status = post_raw(&desk, "/v1/sync/push", auth, body.clone())
-                .await
-                .unwrap();
-            assert!(status.is_client_error(), "{status}");
+        // A stranger is turned away before the body is read, so the connection may close while it still sends:
+        // it sees either the refusal or a broken connection.
+        if let Ok(status) = post_raw(&desk, "/v1/sync/push", None, body.clone()).await {
+            assert_eq!(status, StatusCode::UNAUTHORIZED);
         }
+        // A paired device whose app was modified. Its answer also shows the desk is still up.
+        let status = post_raw(&desk, "/v1/sync/push", Some((&device_id, secret)), body)
+            .await
+            .unwrap();
+        assert!(status.is_client_error(), "{status}");
         assert_eq!(titles(&desk.database), ["On the desk"]);
     }
 }
