@@ -73,7 +73,7 @@ export function LicensesDialog({
   useEffect(() => {
     if (!open || file) return;
     import("@/licenses.json")
-      .then((module) => setFile(module.default as unknown as LicensesFile))
+      .then((module) => setFile(module.default))
       .catch(() => setFailed(true));
   }, [open, file]);
 

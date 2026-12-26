@@ -153,6 +153,13 @@ pub struct KnownDevice {
     pub last_sync_at: Option<String>,
 }
 
+/// The cryptography of the TLS between devices. rustls deprecates `ring` because it has no post-quantum key
+/// exchange, not for a flaw; its alternative, aws-lc-rs, builds a C library for every platform.
+#[expect(deprecated)]
+pub fn crypto_provider() -> std::sync::Arc<rustls::crypto::CryptoProvider> {
+    std::sync::Arc::new(rustls::crypto::ring::default_provider())
+}
+
 pub fn random_secret() -> String {
     let bytes: [u8; 32] = rand::rng().random();
     URL_SAFE_NO_PAD.encode(bytes)

@@ -70,16 +70,15 @@ impl Identity {
     }
 
     pub fn server_config(&self) -> Result<Arc<ServerConfig>> {
-        let config =
-            ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
-                .with_safe_default_protocol_versions()
-                .map_err(|_| Error::Tls("protocol versions"))?
-                .with_no_client_auth()
-                .with_single_cert(
-                    vec![CertificateDer::from(self.cert.clone())],
-                    PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(self.key.clone())),
-                )
-                .map_err(|_| Error::Tls("server certificate"))?;
+        let config = ServerConfig::builder_with_provider(super::crypto_provider())
+            .with_safe_default_protocol_versions()
+            .map_err(|_| Error::Tls("protocol versions"))?
+            .with_no_client_auth()
+            .with_single_cert(
+                vec![CertificateDer::from(self.cert.clone())],
+                PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(self.key.clone())),
+            )
+            .map_err(|_| Error::Tls("server certificate"))?;
         Ok(Arc::new(config))
     }
 }
