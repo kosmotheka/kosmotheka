@@ -159,7 +159,7 @@ fn noting_client_with(
     connect: Duration,
     total: Duration,
 ) -> Result<(reqwest::Client, Arc<std::sync::Mutex<Option<String>>>)> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = super::crypto_provider();
     let seen = Arc::new(std::sync::Mutex::new(None));
     let tls = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
@@ -188,7 +188,7 @@ fn pinned_client_with(
     connect: Duration,
     total: Duration,
 ) -> Result<reqwest::Client> {
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    let provider = super::crypto_provider();
     let tls = rustls::ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
         .map_err(|_| Error::Tls("protocol versions"))?
