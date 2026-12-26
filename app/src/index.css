@@ -187,3 +187,9 @@ html.scanning body {
 html.scanning body > :not(#scanner-overlay) {
   visibility: hidden;
 }
+
+/* A dialog under another one (Radix hides it from screen readers): WebKit on Linux paints its scrollbar over the
+   one on top. Not under a menu, where hiding it would move the content on systems whose scrollbars take room. */
+body:has(> [role="dialog"]:not([aria-hidden="true"])) > [role="dialog"][aria-hidden="true"] * {
+  scrollbar-width: none;
+}

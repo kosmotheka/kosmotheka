@@ -1,4 +1,5 @@
 import { useDesktop } from "@/components/shell/use-desktop";
+import { NativeSelect } from "@/components/ui/native-select";
 import {
   Select,
   SelectContent,
@@ -37,14 +38,11 @@ export function ChoiceSelect({
   const desktop = useDesktop();
   if (!desktop) {
     return (
-      <select
+      <NativeSelect
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={cn(
-          "h-9 w-full min-w-0 rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 dark:bg-input/30",
-          className,
-        )}
+        className={className}
       >
         {value === "" && (
           <option value="" disabled>
@@ -56,7 +54,7 @@ export function ChoiceSelect({
             {choice.label}
           </option>
         ))}
-      </select>
+      </NativeSelect>
     );
   }
   return (
